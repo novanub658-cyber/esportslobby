@@ -21,6 +21,9 @@
       PmgcIsland.js
       StatsTable.js
       ui.js
+    lib/                (login and permission helpers)
+      supabase/browser.js, server.js, admin.js
+      auth.js, log.js, api.js
     data/
       content.js        (games, news, schedule, creators, social links)
       channels.json     (your list of streamers)
@@ -37,6 +40,12 @@
    - `YOUTUBE_API_KEY`: a free key from Google Cloud (enable "YouTube Data API v3").
    - `LIQUIPEDIA_UA`: for example `esportslobby.gg/1.0 (you@example.com)`. Liquipedia asks API users to identify themselves.
 4. Press Deploy.
+
+## Dashboard (private)
+Needs a Supabase project. Add these in Vercel: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (keep this one secret).
+- /admin/login: owner and editor log in
+- /admin/owner: owner dashboard (Manage Admins, Categories)
+- /admin/editor: editor dashboard
 
 ## Changing things
 - **News, schedule, creators, games:** edit `data/content.js`. For a new article, copy one block in POSTS, give it a new id and set `publishedAt` to the real time in UTC. The "2 mins ago" text counts up by itself.
