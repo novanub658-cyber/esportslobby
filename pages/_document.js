@@ -6,7 +6,12 @@ const init = "try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefe
 export default function Document() {
   return (
     <Html lang="en">
-      <Head />
+      <Head>
+        {/* The font is loaded by the visitor's browser, so the website build never has to download it. */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" />
+      </Head>
       <body>
         <script dangerouslySetInnerHTML={{ __html: init }} />
         <Main />
