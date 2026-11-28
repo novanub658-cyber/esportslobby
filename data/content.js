@@ -17,11 +17,12 @@ export const GAMES = {
 
 export const TOPICS = ['PMGC 2026', 'CEGC 2026'];
 
+// Every post needs a region: 'india' or 'global'. The India/Global switch in the navbar filters by it.
 // To add news: copy one block, give it a new id, and set publishedAt to the real time (UTC).
 // The "2 mins ago" text is worked out from publishedAt and keeps counting up on the page.
 export const POSTS = [
   {
-    id: 1, game: 'bgmi', type: 'News', author: 'Amin',
+    id: 1, region: 'india', game: 'bgmi', type: 'News', author: 'Amin',
     title: 'Team Soul qualify for PMGC Finals through Gauntlet Stage',
     publishedAt: '2026-11-28T08:30:00Z', image: '/soul-pmgc.jpg', topic: 'PMGC 2026',
     body: [
@@ -29,17 +30,17 @@ export const POSTS = [
       'The squad now moves on to the finals stage. Stay with esports lobby.gg for match results, standings and player reactions.',
     ],
   },
-  { id: 2, game: 'valo', type: 'Highlights', author: 'Lobby Desk', title: 'Ace clutch decides the Champions semifinal', publishedAt: '2026-11-28T04:30:00Z' },
-  { id: 3, game: 'gta6', type: 'News', author: 'Lobby Desk', title: 'GTA 6 trailer breakdown: everything we spotted', publishedAt: '2026-11-28T02:30:00Z' },
-  { id: 4, game: 'ff', type: 'Tournament', author: 'Lobby Desk', title: 'Free Fire India finals: day 2 recap', publishedAt: '2026-11-28T00:30:00Z' },
-  { id: 5, game: 'pubg', type: 'Interview', author: 'Lobby Desk', title: 'Pro player on switching rosters mid-season', publishedAt: '2026-11-27T22:30:00Z' },
-  { id: 6, game: 'coc', type: 'Stream', author: 'Lobby Desk', title: 'Live: war league base reviews', publishedAt: '2026-11-27T20:30:00Z' },
-  { id: 7, game: 'bgmi', type: 'Memes', author: 'Lobby Desk', title: 'When the zone closes on your last med kit', publishedAt: '2026-11-27T08:30:00Z' },
-  { id: 8, game: 'valo', type: 'Interview', author: 'Lobby Desk', title: 'Coach talks agent meta and map pool', publishedAt: '2026-11-27T07:30:00Z' },
-  { id: 9, game: 'ff', type: 'Highlights', author: 'Lobby Desk', title: 'Top 5 booyah plays this week', publishedAt: '2026-11-26T08:30:00Z' },
-  { id: 10, game: 'coc', type: 'News', author: 'Lobby Desk', title: 'New town hall update: what changes', publishedAt: '2026-11-26T07:30:00Z' },
-  { id: 11, game: 'pubg', type: 'Tournament', author: 'Lobby Desk', title: 'Regional qualifiers bracket released', publishedAt: '2026-11-25T08:30:00Z', topic: 'PMGC 2026' },
-  { id: 12, game: 'gta6', type: 'Memes', author: 'Lobby Desk', title: 'Vice City traffic is already a boss fight', publishedAt: '2026-11-25T07:30:00Z' },
+  { id: 2, region: 'global', game: 'valo', type: 'Highlights', author: 'Lobby Desk', title: 'Ace clutch decides the Champions semifinal', publishedAt: '2026-11-28T04:30:00Z' },
+  { id: 3, region: 'global', game: 'gta6', type: 'News', author: 'Lobby Desk', title: 'GTA 6 trailer breakdown: everything we spotted', publishedAt: '2026-11-28T02:30:00Z' },
+  { id: 4, region: 'global', game: 'ff', type: 'Tournament', author: 'Lobby Desk', title: 'Free Fire India finals: day 2 recap', publishedAt: '2026-11-28T00:30:00Z' },
+  { id: 5, region: 'global', game: 'pubg', type: 'Interview', author: 'Lobby Desk', title: 'Pro player on switching rosters mid-season', publishedAt: '2026-11-27T22:30:00Z' },
+  { id: 6, region: 'global', game: 'coc', type: 'Stream', author: 'Lobby Desk', title: 'Live: war league base reviews', publishedAt: '2026-11-27T20:30:00Z' },
+  { id: 7, region: 'global', game: 'bgmi', type: 'Memes', author: 'Lobby Desk', title: 'When the zone closes on your last med kit', publishedAt: '2026-11-27T08:30:00Z' },
+  { id: 8, region: 'global', game: 'valo', type: 'Interview', author: 'Lobby Desk', title: 'Coach talks agent meta and map pool', publishedAt: '2026-11-27T07:30:00Z' },
+  { id: 9, region: 'global', game: 'ff', type: 'Highlights', author: 'Lobby Desk', title: 'Top 5 booyah plays this week', publishedAt: '2026-11-26T08:30:00Z' },
+  { id: 10, region: 'global', game: 'coc', type: 'News', author: 'Lobby Desk', title: 'New town hall update: what changes', publishedAt: '2026-11-26T07:30:00Z' },
+  { id: 11, region: 'global', game: 'pubg', type: 'Tournament', author: 'Lobby Desk', title: 'Regional qualifiers bracket released', publishedAt: '2026-11-25T08:30:00Z', topic: 'PMGC 2026' },
+  { id: 12, region: 'global', game: 'gta6', type: 'Memes', author: 'Lobby Desk', title: 'Vice City traffic is already a boss fight', publishedAt: '2026-11-25T07:30:00Z' },
 ];
 
 export const sortedPosts = () => [...POSTS].sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));

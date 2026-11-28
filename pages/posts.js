@@ -2,27 +2,54 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { GAMES, TOPICS, sortedPosts } from '../data/content';
 import { BackLink, PostCard } from '../components/ui';
+import AdSlot from '../components/AdSlot';
+import { byRegion, useRegion } from '../components/Region';
 
-export default function Posts({ list, game, topic }) {
+export default function Posts({ posts, game, topic }) {
+  const { region, setRegion, ready } = useRegion();
+  const list = byRegion(posts, region);
   const heading = topic || (game ? GAMES[game].name + ' posts' : 'Latest posts');
+  const other = region === 'india' ? 'global' : 'india';
+
+  // An ad after every 4th post, styled like a card.
+  const items = [];
+  list.forEach((p, i) => {
+    items.push(<PostCard key={p.id} p={p} />);
+    if ((i + 1) % 4 === 0 && i < list.length - 1) {
+      items.push(
+        <div key={'ad' + i} className="c adc">
+          <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_INFEED} d={[300, 250]} />
+        </div>
+      );
+    }
+  });
+
   return (
     <section>
       <Head><title>{heading} | esports lobby.gg</title></Head>
       <div className="w">
         <BackLink />
         <h2>{heading}</h2>
-        <p className="sub">News, highlights, interviews, memes and streams.</p>
+        <p className="sub">News, highlights, interviews, memes and streams · {region === 'india' ? 'India' : 'Global'} stories</p>
         <div className="chips">
           <Link className={`chip${!game && !topic ? ' on' : ''}`} href="/posts">All</Link>
           {Object.entries(GAMES).map(([k, g]) => (
             <Link key={k} className={`chip${game === k ? ' on' : ''}`} href={`/posts?game=${k}`}>{g.name}</Link>
           ))}
         </div>
-        {list.length ? (
-          <div className="grid">{list.map((p) => <PostCard key={p.id} p={p} />)}</div>
-        ) : (
-          <p className="sub">No stories yet. Check back soon.</p>
-        )}
+        <div key={region} className="rfade" style={{ visibility: ready ? 'visible' : 'hidden' }}>
+          {list.length ? (
+            <>
+              <div className="grid">{items}</div>
+              <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FOOTER} d={[728, 90]} m={[320, 50]} />
+            </>
+          ) : (
+            <div className="c more">
+              <b>No {region === 'india' ? 'India' : 'Global'} stories here yet.</b>
+              <button className="chip" type="button" onClick={() => setRegion(other)}>Show {other === 'india' ? 'India' : 'Global'} stories</button>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
@@ -31,6 +58,6 @@ export default function Posts({ list, game, topic }) {
 export function getServerSideProps({ query }) {
   const game = typeof query.game === 'string' && GAMES[query.game] ? query.game : null;
   const topic = typeof query.topic === 'string' && TOPICS.includes(query.topic) ? query.topic : null;
-  const list = sortedPosts().filter((p) => (!game || p.game === game) && (!topic || p.topic === topic));
-  return { props: { list, game, topic } };
+  const posts = sortedPosts().filter((p) => (!game || p.game === game) && (!topic || p.topic === topic));
+  return { props: { posts, game, topic } };
 }
