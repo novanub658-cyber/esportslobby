@@ -48,7 +48,9 @@ export default async function handler(req, res) {
       if (body.sendEmail === false) {
         const { data, error } = await admin.auth.admin.generateLink({ type: 'invite', email, options: { redirectTo } });
         if (error) throw error;
-        link = data.properties.action_link;
+        // Our own link: the person must press a button on our page, so chat apps that "preview" links
+        // (WhatsApp, Telegram) cannot use up the one-time token before the person does.
+        link = `${siteUrl(req)}/admin/accept?token_hash=${encodeURIComponent(data.properties.hashed_token)}&type=invite`;
       } else {
         const { error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo });
         if (error) throw error;
@@ -72,7 +74,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed.' });
   } catch (e) {
     const msg = String(e && e.message || '');
-    if (/rate limit/i.test(msg)) return res.status(429).json({ error: 'Too many emails sent. Wait a few minutes, or use “Get link instead”.' });
+    if (/rate limit/i.test(msg)) return res.status(429).json({ error: 'Too many emails sent. Wait a few minutes, or use â€œGet link insteadâ€.' });
     return res.status(400).json({ error: msg || 'Something went wrong. Please try again.' });
   }
 }
