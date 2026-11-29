@@ -7,13 +7,17 @@ import s from '../../styles/admin.module.css';
 
 // [label, link]. Items without a link are coming in the next steps.
 const OWNER_NAV = [
-  ['Overview', '/admin/owner'], ['All Articles'], ['Published'], ['Drafts'], ['Pending Approvals'],
-  ['Categories', '/admin/owner/categories'], ['Media Library'], ['Manage Admins', '/admin/owner/admins'],
+  ['Overview', '/admin/owner'], ['All Articles', '/admin/owner/articles?view=all'],
+  ['Published', '/admin/owner/articles?view=published'], ['Drafts', '/admin/owner/articles?view=drafts'],
+  ['Pending Approvals', '/admin/owner/articles?view=pending'], ['Categories', '/admin/owner/categories'],
+  ['Media Library', '/admin/owner/media'], ['Manage Admins', '/admin/owner/admins'],
   ['Analytics'], ['Settings'], ['Activity Logs'],
 ];
 const EDITOR_NAV = [
-  ['Overview', '/admin/editor'], ['Write New Article'], ['My Articles'], ['Drafts'],
-  ['Submitted Articles'], ['Media Uploads'], ['Profile'],
+  ['Overview', '/admin/editor'], ['Write New Article', '/admin/editor/write'],
+  ['My Articles', '/admin/editor/articles?view=all'], ['Drafts', '/admin/editor/articles?view=drafts'],
+  ['Submitted Articles', '/admin/editor/articles?view=submitted'], ['Media Uploads', '/admin/editor/media'],
+  ['Profile', '/admin/editor/profile'],
 ];
 
 // Shows a date in the visitor's own time zone (after the page loads).
@@ -48,7 +52,7 @@ export default function AdminShell({ me, title, children }) {
           <nav className={s.nav} onClick={() => setOpen(false)}>
             {nav.map(([label, href]) =>
               href ? (
-                <Link key={label} href={href} className={router.pathname === href ? s.on : ''}>{label}</Link>
+                <Link key={label} href={href} className={(href.includes('?') ? router.asPath === href : router.asPath.split('?')[0] === href) ? s.on : ''}>{label}</Link>
               ) : (
                 <span key={label}>{label}<i className={s.soon}>Soon</i></span>
               )

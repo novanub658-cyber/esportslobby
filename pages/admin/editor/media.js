@@ -1,0 +1,39 @@
+import { useState } from 'react';
+import { useRouter } from 'next/router';
+import AdminShell from '../../../components/admin/AdminShell';
+import { withRole } from '../../../lib/auth';
+import { uploadImage } from '../../../lib/upload';
+import s from '../../../styles/admin.module.css';
+
+export default function EditorMedia({ me, items }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const pick = async (e) => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file) return;
+    setBusy(true); setErr('');
+    try { await uploadImage(file, me.id); await router.replace(router.asPath); } catch (x) { setErr(x.message); }
+    setBusy(false);
+  };
+  return (
+    <AdminShell me={me} title="Media Uploads">
+      {err && <div className={s.err}>{err}</div>}
+      <div className={s.row} style={{ marginBottom: 16 }}>
+        <label className={s.btn} style={{ cursor: 'pointer' }}>{busy ? 'Uploading…' : 'Upload picture'}
+          <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={pick} disabled={busy} /></label>
+        <span className={s.muted}>JPG, PNG or WebP, up to 5 MB. Use them in the article editor.</span>
+      </div>
+      {items.length === 0 ? <div className={s.panel}><p className={s.muted} style={{ margin: 0 }}>You have not uploaded anything yet.</p></div> : (
+        <div className={s.media}>
+          {items.map((m) => <figure key={m.id}><img src={m.url} alt="" /><figcaption>{m.created_at.slice(0, 10)}</figcaption></figure>)}
+        </div>
+      )}
+    </AdminShell>
+  );
+}
+
+export const getServerSideProps = withRole(['editor'], async (ctx, { supabase, profile }) => {
+  const { data } = await supabase.from('media').select('id,url,created_at').eq('uploaded_by', profile.id).order('created_at', { ascending: false });
+  return { props: { items: data || [] } };
+});

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import AdminShell from '../../../components/admin/AdminShell';
 import { withRole } from '../../../lib/auth';
 import s from '../../../styles/admin.module.css';
@@ -12,7 +13,8 @@ export default function EditorOverview({ me, counts }) {
       </div>
       <div className={s.panel}>
         <h2>Welcome, {me.name}</h2>
-        <p className={s.muted} style={{ margin: 0 }}>Your account is ready. The article editor, where you write, upload images and submit articles for review, is coming in the next step.</p>
+        <p className={s.muted} style={{ marginTop: 0 }}>Write articles, save drafts and submit them for the owner to review. You cannot publish or delete published articles.</p>
+        <Link className={s.btn} href="/admin/editor/write">Write New Article</Link>
       </div>
     </AdminShell>
   );

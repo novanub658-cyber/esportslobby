@@ -42,13 +42,13 @@ export default function App({ Component, pageProps }) {
         <ConsentBanner />
         <footer>
           <div className="w">
-            <span>Â© 2026 esports lobby.gg</span>
+            <span>© 2026 esports lobby.gg</span>
             <span className="fl">
-              <Link href="/about">About</Link> Â· <Link href="/contact">Contact</Link> Â· <Link href="/privacy">Privacy</Link> Â· <Link href="/terms">Terms</Link>
+              <Link href="/about">About</Link> · <Link href="/contact">Contact</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link>
             </span>
             <span>
-              <a href={SOCIALS.instagram} target="_blank" rel="noopener noreferrer">Instagram</a> Â·{' '}
-              <a href={SOCIALS.youtube} target="_blank" rel="noopener noreferrer">YouTube</a> Â·{' '}
+              <a href={SOCIALS.instagram} target="_blank" rel="noopener noreferrer">Instagram</a> ·{' '}
+              <a href={SOCIALS.youtube} target="_blank" rel="noopener noreferrer">YouTube</a> ·{' '}
               <a href={SOCIALS.x} target="_blank" rel="noopener noreferrer">X</a>
             </span>
           </div>

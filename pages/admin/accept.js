@@ -73,12 +73,12 @@ export default function Accept() {
       <div className={s.center}>
         <div className={s.box}>
           <div className={s.brand} style={{ padding: 0, marginBottom: 14 }}>esports <b>lobby.gg</b></div>
-          {state === 'loading' && <p className={s.muted}>Checking your linkâ€¦</p>}
+          {state === 'loading' && <p className={s.muted}>Checking your link…</p>}
           {state === 'confirm' && (
             <>
               <h1>You are invited</h1>
               <p className={s.muted}>Press the button to start setting up your editor account.</p>
-              <button className={s.btn} style={{ width: '100%' }} onClick={confirm} disabled={busy}>{busy ? 'Checkingâ€¦' : 'Continue'}</button>
+              <button className={s.btn} style={{ width: '100%' }} onClick={confirm} disabled={busy}>{busy ? 'Checking…' : 'Continue'}</button>
             </>
           )}
           {state === 'invalid' && (
@@ -104,7 +104,7 @@ export default function Accept() {
                 <label htmlFor="p2">Confirm password</label>
                 <input id="p2" className={s.input} type={show ? 'text' : 'password'} autoComplete="new-password" required value={pw2} onChange={(e) => setPw2(e.target.value)} />
               </div>
-              <button className={s.btn} style={{ width: '100%' }} disabled={busy}>{busy ? 'Savingâ€¦' : 'Save password and continue'}</button>
+              <button className={s.btn} style={{ width: '100%' }} disabled={busy}>{busy ? 'Saving…' : 'Save password and continue'}</button>
             </form>
           )}
         </div>

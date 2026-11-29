@@ -74,7 +74,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed.' });
   } catch (e) {
     const msg = String(e && e.message || '');
-    if (/rate limit/i.test(msg)) return res.status(429).json({ error: 'Too many emails sent. Wait a few minutes, or use â€œGet link insteadâ€.' });
+    if (/rate limit/i.test(msg)) return res.status(429).json({ error: 'Too many emails sent. Wait a few minutes, or use “Get link instead”.' });
     return res.status(400).json({ error: msg || 'Something went wrong. Please try again.' });
   }
 }

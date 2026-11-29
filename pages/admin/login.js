@@ -4,7 +4,7 @@ import { getSessionProfile } from '../../lib/auth';
 import { supabaseBrowser } from '../../lib/supabase/browser';
 import s from '../../styles/admin.module.css';
 
-export default function Login({ noAccess }) {
+export default function Login({ noAccess, detail }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
@@ -45,6 +45,7 @@ export default function Login({ noAccess }) {
           {noAccess ? (
             <>
               <div className={s.err}>This account does not have dashboard access.</div>
+              {detail && <p className={s.muted} style={{ fontSize: 13, wordBreak: 'break-word' }}>Technical detail: {detail}</p>}
               <button className={s.ghost} type="button" onClick={logout}>Log out</button>
             </>
           ) : (
@@ -73,7 +74,10 @@ export default function Login({ noAccess }) {
 }
 
 export async function getServerSideProps(ctx) {
-  const { user, profile } = await getSessionProfile(ctx);
+  const { user, profile, profileError } = await getSessionProfile(ctx);
   if (user && profile) return { redirect: { destination: '/admin', permanent: false } };
-  return { props: { noAccess: !!user && !profile } };
+  const noAccess = !!user && !profile;
+  // Shown only to the person who is logged in, so they (and we) can see the real reason.
+  const detail = noAccess ? profileError || `No profile row found for user id ${user.id}` : null;
+  return { props: { noAccess, detail } };
 }
