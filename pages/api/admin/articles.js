@@ -3,6 +3,11 @@ import { cleanArticle, isUuid, newSlug } from '../../../lib/articles';
 
 const OWNER_ACTIONS = ['publish', 'unpublish', 'reject'];
 
+// Refresh the public pages straight away (best effort; they also refresh by themselves every minute).
+async function refreshSite(res, slug) {
+  try { await res.revalidate('/'); if (slug) await res.revalidate('/post/' + slug); } catch (e) {}
+}
+
 function statusPatch(action, note, ownerId, publishedAt) {
   if (action === 'publish') return { status: 'published', published_at: publishedAt || new Date().toISOString(), reviewed_by: ownerId, review_note: null };
   if (action === 'unpublish') return { status: 'unpublished' };
@@ -23,8 +28,10 @@ export default async function handler(req, res) {
     if (req.method === 'DELETE') {
       if (!owner) return res.status(403).json({ error: 'Only the owner can delete articles.' });
       if (!isUuid(b.id)) return res.status(400).json({ error: 'Unknown article.' });
+      const { data: gone } = await supabase.from('articles').select('slug').eq('id', b.id).maybeSingle();
       const { error } = await supabase.from('articles').delete().eq('id', b.id);
       if (error) throw error;
+      await refreshSite(res, gone && gone.slug);
       return res.status(200).json({ ok: true });
     }
     if (req.method !== 'POST' && req.method !== 'PATCH') return res.status(405).json({ error: 'Method not allowed.' });
@@ -36,7 +43,7 @@ export default async function handler(req, res) {
     let existing = null;
     if (b.id) {
       if (!isUuid(b.id)) return res.status(400).json({ error: 'Unknown article.' });
-      const { data } = await supabase.from('articles').select('id,status,published_at').eq('id', b.id).maybeSingle();
+      const { data } = await supabase.from('articles').select('id,status,published_at,slug').eq('id', b.id).maybeSingle();
       if (!data) return res.status(404).json({ error: 'Article not found.' });
       existing = data;
     }
@@ -46,6 +53,7 @@ export default async function handler(req, res) {
       if (!owner || !existing || !OWNER_ACTIONS.includes(action)) return res.status(400).json({ error: 'Not allowed.' });
       const { error } = await supabase.from('articles').update(statusPatch(action, b.note, profile.id, existing.published_at)).eq('id', existing.id);
       if (error) throw error;
+      await refreshSite(res, existing.slug);
       return res.status(200).json({ id: existing.id });
     }
 
@@ -67,11 +75,11 @@ export default async function handler(req, res) {
     if (!existing) {
       const r = await supabase.from('articles')
         .insert({ ...value, ...patch, slug: newSlug(value.title), author_id: profile.id })
-        .select('id,status').single();
+        .select('id,status,slug').single();
       if (r.error) throw r.error;
       saved = r.data;
     } else {
-      const r = await supabase.from('articles').update({ ...value, ...patch }).eq('id', existing.id).select('id,status').single();
+      const r = await supabase.from('articles').update({ ...value, ...patch }).eq('id', existing.id).select('id,status,slug').single();
       if (r.error) throw r.error;
       saved = r.data;
     }
@@ -82,6 +90,7 @@ export default async function handler(req, res) {
       const ins = await supabase.from('article_images').insert(images.map((i, n) => ({ article_id: saved.id, url: i.url, caption: i.caption, sort_order: n })));
       if (ins.error) throw ins.error;
     }
+    if (saved.status === 'published' || (existing && existing.status === 'published')) await refreshSite(res, saved.slug);
     return res.status(200).json({ id: saved.id, status: saved.status });
   } catch (e) {
     if (e && e.code === '42501') return res.status(403).json({ error: 'You do not have permission to do this.' });

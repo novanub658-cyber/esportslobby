@@ -1,11 +1,14 @@
 import Link from 'next/link';
-import { GAMES, TOPICS, sortedPosts } from '../data/content';
+import { TOPICS } from '../data/content';
 import { GameCard, PostCard } from '../components/ui';
 import AdSlot from '../components/AdSlot';
 import { byRegion, useRegion } from '../components/Region';
+import { useGames, visibleKeys } from '../components/Games';
+import { getCategories, getPublished, getTrending } from '../lib/public';
 
-export default function Home({ posts }) {
+export default function Home({ posts, topics }) {
   const { region, setRegion, ready } = useRegion();
+  const games = useGames();
   const list = byRegion(posts, region);
   const latest = list.slice(0, 3);
   const other = region === 'india' ? 'global' : 'india';
@@ -29,7 +32,7 @@ export default function Home({ posts }) {
             <h2>Games</h2>
             <p className="sub">Pick a game to see only its news, highlights and schedule.</p>
             <div className="grid">
-              {Object.keys(GAMES).map((k, i) => (
+              {visibleKeys(games).map((k, i) => (
                 <GameCard key={k} k={k} i={i} count={list.filter((p) => p.game === k).length} />
               ))}
             </div>
@@ -50,22 +53,25 @@ export default function Home({ posts }) {
             )}
             <div className="c more">
               <b>Check more about this game</b>
-              <Link className="chip" href="/posts?game=bgmi">BGMI →</Link>
-              <Link className="chip" href="/posts?game=gta6">GTA 6 →</Link>
+              {visibleKeys(games).slice(0, 2).map((k) => (
+                <Link key={k} className="chip" href={`/posts?game=${k}`}>{games[k].name} →</Link>
+              ))}
             </div>
           </div>
         </section>
       </div>
 
-      <section>
-        <div className="w">
-          <h2 className="blink">Trending</h2>
-          <p className="sub">Tournaments everyone is talking about.</p>
-          <div className="chips">
-            {TOPICS.map((t) => <Link key={t} className="chip" href={`/posts?topic=${encodeURIComponent(t)}`}>{t}</Link>)}
+      {topics.length > 0 && (
+        <section>
+          <div className="w">
+            <h2 className="blink">Trending</h2>
+            <p className="sub">Tournaments everyone is talking about.</p>
+            <div className="chips">
+              {topics.map((t) => <Link key={t} className="chip" href={`/posts?topic=${encodeURIComponent(t)}`}>{t}</Link>)}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <div className="w">
         <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FOOTER} d={[728, 90]} m={[320, 50]} />
@@ -74,6 +80,8 @@ export default function Home({ posts }) {
   );
 }
 
-export function getStaticProps() {
-  return { props: { posts: sortedPosts() } };
+// Rebuilt in the background at most once a minute, so new articles appear without redeploying.
+export async function getStaticProps() {
+  const [posts, categories, topics] = await Promise.all([getPublished(100), getCategories(), getTrending(TOPICS)]);
+  return { props: { posts, categories, topics }, revalidate: 60 };
 }

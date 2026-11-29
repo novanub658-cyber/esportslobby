@@ -11,7 +11,7 @@ const OWNER_NAV = [
   ['Published', '/admin/owner/articles?view=published'], ['Drafts', '/admin/owner/articles?view=drafts'],
   ['Pending Approvals', '/admin/owner/articles?view=pending'], ['Categories', '/admin/owner/categories'],
   ['Media Library', '/admin/owner/media'], ['Manage Admins', '/admin/owner/admins'],
-  ['Analytics'], ['Settings'], ['Activity Logs'],
+  ['Analytics', '/admin/owner/analytics'], ['Settings', '/admin/owner/settings'], ['Activity Logs', '/admin/owner/logs'],
 ];
 const EDITOR_NAV = [
   ['Overview', '/admin/editor'], ['Write New Article', '/admin/editor/write'],

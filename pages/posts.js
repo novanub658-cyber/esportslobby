@@ -1,14 +1,17 @@
 import Head from 'next/head';
 import Link from 'next/link';
-import { GAMES, TOPICS, sortedPosts } from '../data/content';
+import { TOPICS } from '../data/content';
 import { BackLink, PostCard } from '../components/ui';
 import AdSlot from '../components/AdSlot';
 import { byRegion, useRegion } from '../components/Region';
+import { useGames, visibleKeys } from '../components/Games';
+import { getCategories, getPublished, getTrending } from '../lib/public';
 
 export default function Posts({ posts, game, topic }) {
   const { region, setRegion, ready } = useRegion();
+  const games = useGames();
   const list = byRegion(posts, region);
-  const heading = topic || (game ? GAMES[game].name + ' posts' : 'Latest posts');
+  const heading = topic || (game && games[game] ? games[game].name + ' posts' : 'Latest posts');
   const other = region === 'india' ? 'global' : 'india';
 
   // An ad after every 4th post, styled like a card.
@@ -33,8 +36,8 @@ export default function Posts({ posts, game, topic }) {
         <p className="sub">News, highlights, interviews, memes and streams · {region === 'india' ? 'India' : 'Global'} stories</p>
         <div className="chips">
           <Link className={`chip${!game && !topic ? ' on' : ''}`} href="/posts">All</Link>
-          {Object.entries(GAMES).map(([k, g]) => (
-            <Link key={k} className={`chip${game === k ? ' on' : ''}`} href={`/posts?game=${k}`}>{g.name}</Link>
+          {visibleKeys(games).map((k) => (
+            <Link key={k} className={`chip${game === k ? ' on' : ''}`} href={`/posts?game=${k}`}>{games[k].name}</Link>
           ))}
         </div>
         <div key={region} className="rfade" style={{ visibility: ready ? 'visible' : 'hidden' }}>
@@ -55,9 +58,11 @@ export default function Posts({ posts, game, topic }) {
   );
 }
 
-export function getServerSideProps({ query }) {
-  const game = typeof query.game === 'string' && GAMES[query.game] ? query.game : null;
-  const topic = typeof query.topic === 'string' && TOPICS.includes(query.topic) ? query.topic : null;
-  const posts = sortedPosts().filter((p) => (!game || p.game === game) && (!topic || p.topic === topic));
-  return { props: { posts, game, topic } };
+export async function getServerSideProps({ query, res }) {
+  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  const [all, categories, topics] = await Promise.all([getPublished(100), getCategories(), getTrending(TOPICS)]);
+  const game = typeof query.game === 'string' && categories.some((c) => c.slug === query.game) ? query.game : null;
+  const topic = typeof query.topic === 'string' && topics.includes(query.topic) ? query.topic : null;
+  const posts = all.filter((p) => (!game || p.game === game) && (!topic || p.tags.includes(topic)));
+  return { props: { posts, game, topic, categories } };
 }

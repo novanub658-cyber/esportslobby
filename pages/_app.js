@@ -7,6 +7,7 @@ import Nav from '../components/Nav';
 import PmgcIsland from '../components/PmgcIsland';
 import ConsentBanner from '../components/ConsentBanner';
 import { RegionProvider } from '../components/Region';
+import { GamesProvider, mergeGames } from '../components/Games';
 import { SOCIALS } from '../data/content';
 
 const ADS_ON = process.env.NEXT_PUBLIC_ADS_ENABLED === 'true';
@@ -35,6 +36,7 @@ export default function App({ Component, pageProps }) {
       {ADS_ON && CLIENT && (
         <Script id="adsense" async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT}`} crossOrigin="anonymous" strategy="afterInteractive" />
       )}
+      <GamesProvider value={mergeGames(pageProps.categories)}>
       <RegionProvider>
         <Nav />
         <main><Component {...pageProps} /></main>
@@ -54,6 +56,7 @@ export default function App({ Component, pageProps }) {
           </div>
         </footer>
       </RegionProvider>
+      </GamesProvider>
     </div>
   );
 }

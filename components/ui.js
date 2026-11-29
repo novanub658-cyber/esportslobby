@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { GAMES } from '../data/content';
+import { useGames } from './Games';
 
 export function Tag({ game }) {
-  const g = GAMES[game];
+  const g = useGames()[game];
   return g ? <span className="tag" style={{ '--gc': g.color }}>{g.name}</span> : null;
 }
 
@@ -31,7 +31,7 @@ export function TimeAgo({ ts }) {
 
 export function PostCard({ p }) {
   return (
-    <Link href={`/post/${p.id}`} className="c post">
+    <Link href={`/post/${p.slug || p.id}`} className="c post">
       {p.image && <img className="thumb" src={p.image} alt="" loading="lazy" />}
       <div className="meta">{p.type}</div>
       <h3>{p.title}</h3>
@@ -49,7 +49,7 @@ export function BackLink({ href = '/' }) {
 
 // Game box with a picture and one light travelling around its border.
 export function GameCard({ k, i, count }) {
-  const g = GAMES[k];
+  const g = useGames()[k];
   const ref = useRef(null);
   const [d, setD] = useState(null);
   useEffect(() => {
@@ -74,7 +74,9 @@ export function GameCard({ k, i, count }) {
       className="c gc"
       style={{
         borderLeft: `4px solid ${g.color}`,
-        backgroundImage: `linear-gradient(180deg,rgba(0,0,0,.04) 30%,rgba(0,0,0,.82) 100%),url(${g.img})`,
+        backgroundImage: g.img
+          ? `linear-gradient(180deg,rgba(0,0,0,.04) 30%,rgba(0,0,0,.82) 100%),url(${g.img})`
+          : `linear-gradient(180deg,rgba(0,0,0,.1) 20%,rgba(0,0,0,.82) 100%),linear-gradient(135deg,${g.color},#111)`,
       }}
     >
       {d && (
