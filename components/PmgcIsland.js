@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 
 const hue = (n) => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const ini = (n) => {
@@ -14,6 +15,7 @@ export default function PmgcIsland() {
   const [nudge, setNudge] = useState(false);
   const [D, setD] = useState(null);
   const [cur, setCur] = useState(null);
+  const [teams, setTeams] = useState({});
   const [now, setNow] = useState(0);
   const ref = useRef(null);
   const used = useRef(false);
@@ -37,6 +39,15 @@ export default function PmgcIsland() {
     } catch (e) {
       setD(null);
     }
+  }, []);
+
+  // Team logos and links, looked up by name match. Optional: missing teams just fall back to initials.
+  useEffect(() => {
+    fetch('/api/teams').then((r) => r.json()).then((d) => {
+      const m = {};
+      (d.teams || []).forEach((t) => { m[String(t.name).trim().toLowerCase()] = t; });
+      setTeams(m);
+    }).catch(() => {});
   }, []);
 
   const openPanel = useCallback(() => {
@@ -147,8 +158,12 @@ export default function PmgcIsland() {
                 <div key={r.rank + r.team} className={`rw${r.rank <= 3 ? ' top' : ''}`}>
                   <span className="rk">{r.rank}</span>
                   <span className="tm">
-                    <i style={{ background: `hsl(${hue(r.team)} 55% 34%)` }}>{ini(r.team)}</i>
-                    <em>{r.team}{r.wins ? <small>{r.wins} WWCD</small> : null}</em>
+                    {(() => {
+                      const t = teams[String(r.team).trim().toLowerCase()];
+                      const img = t && t.logo_url ? <img src={t.logo_url} alt="" style={{ width: 26, height: 26, borderRadius: 7, objectFit: 'cover' }} /> : <i style={{ background: `hsl(${hue(r.team)} 55% 34%)` }}>{ini(r.team)}</i>;
+                      return t ? <Link href={`/teams/${t.slug}`} style={{ display: 'contents', color: 'inherit' }}>{img}</Link> : img;
+                    })()}
+                    <em>{teams[String(r.team).trim().toLowerCase()] ? <Link href={`/teams/${teams[String(r.team).trim().toLowerCase()].slug}`} style={{ color: 'inherit' }}>{r.team}</Link> : r.team}{r.wins ? <small>{r.wins} WWCD</small> : null}</em>
                   </span>
                   <span>{r.mp}</span><span>{r.pp}</span><span>{r.ep}</span><span className="tt">{r.total}</span>
                 </div>
@@ -160,6 +175,8 @@ export default function PmgcIsland() {
           {D && (
             <>
               <span>Updated {secs < 60 ? secs + 's' : Math.floor(secs / 60) + 'm'} ago · {new Date(D.updated).toLocaleTimeString()} · MP matches, PP placement, EP elimination</span>
+              <Link href="/teams" style={{ color: '#ff9a6a' }}>All teams</Link>
+              <Link href="/mvps" style={{ color: '#ff9a6a' }}>MVPs</Link>
               {src.startsWith('https://liquipedia.net/') && <span>Data: <a href={src} target="_blank" rel="noopener noreferrer">Liquipedia</a> (CC BY-SA)</span>}
             </>
           )}

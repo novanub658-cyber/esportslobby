@@ -10,13 +10,15 @@ const OWNER_NAV = [
   ['Overview', '/admin/owner'], ['All Articles', '/admin/owner/articles?view=all'],
   ['Published', '/admin/owner/articles?view=published'], ['Drafts', '/admin/owner/articles?view=drafts'],
   ['Pending Approvals', '/admin/owner/articles?view=pending'], ['Categories', '/admin/owner/categories'],
-  ['Media Library', '/admin/owner/media'], ['PMGC Updates', '/admin/owner/pmgc'], ['Manage Admins', '/admin/owner/admins'],
+  ['Media Library', '/admin/owner/media'], ['PMGC Updates', '/admin/owner/pmgc'], ['Teams', '/admin/owner/teams'],
+  ['MVP List', '/admin/owner/mvps'], ['Manage Admins', '/admin/owner/admins'],
   ['Analytics', '/admin/owner/analytics'], ['Settings', '/admin/owner/settings'], ['Activity Logs', '/admin/owner/logs'],
 ];
 const EDITOR_NAV = [
   ['Overview', '/admin/editor'], ['Write New Article', '/admin/editor/write'],
   ['My Articles', '/admin/editor/articles?view=all'], ['Drafts', '/admin/editor/articles?view=drafts'],
-  ['Submitted Articles', '/admin/editor/articles?view=submitted'], ['PMGC Updates', '/admin/editor/pmgc'], ['Media Uploads', '/admin/editor/media'],
+  ['Submitted Articles', '/admin/editor/articles?view=submitted'], ['PMGC Updates', '/admin/editor/pmgc'],
+  ['Teams', '/admin/editor/teams'], ['MVP List', '/admin/editor/mvps'], ['Media Uploads', '/admin/editor/media'],
   ['Profile', '/admin/editor/profile'],
 ];
 
