@@ -7,11 +7,11 @@ import { byRegion, useRegion } from '../components/Region';
 import { useGames, visibleKeys } from '../components/Games';
 import { getCategories, getPublished, getTrending } from '../lib/public';
 
-export default function Posts({ posts, game, topic }) {
+export default function Posts({ posts, game, topic, q }) {
   const { region, setRegion, ready } = useRegion();
   const games = useGames();
   const list = byRegion(posts, region);
-  const heading = topic || (game && games[game] ? games[game].name + ' posts' : 'Latest posts');
+  const heading = q ? `Results for “${q}”` : topic || (game && games[game] ? games[game].name + ' posts' : 'Latest posts');
   const other = region === 'india' ? 'global' : 'india';
 
   // An ad after every 4th post, styled like a card.
@@ -33,7 +33,7 @@ export default function Posts({ posts, game, topic }) {
       <div className="w">
         <BackLink />
         <h2>{heading}</h2>
-        <p className="sub">News, highlights, interviews, memes and streams · {region === 'india' ? 'India' : 'Global'} stories</p>
+        <p className="sub">{q ? 'Matching news, highlights and results' : 'News, highlights, interviews, memes and streams'} · {region === 'india' ? 'India' : 'Global'} stories</p>
         <div className="chips">
           <Link className={`chip${!game && !topic ? ' on' : ''}`} href="/posts">All</Link>
           {visibleKeys(games).map((k) => (
@@ -63,6 +63,9 @@ export async function getServerSideProps({ query, res }) {
   const [all, categories, topics] = await Promise.all([getPublished(100), getCategories(), getTrending(TOPICS)]);
   const game = typeof query.game === 'string' && categories.some((c) => c.slug === query.game) ? query.game : null;
   const topic = typeof query.topic === 'string' && topics.includes(query.topic) ? query.topic : null;
-  const posts = all.filter((p) => (!game || p.game === game) && (!topic || p.tags.includes(topic)));
-  return { props: { posts, game, topic, categories } };
+  const q = typeof query.q === 'string' ? query.q.trim().slice(0, 80) : '';
+  const needle = q.toLowerCase();
+  const posts = all.filter((p) => (!game || p.game === game) && (!topic || p.tags.includes(topic))
+    && (!needle || (p.title + ' ' + (p.subtitle || '') + ' ' + p.tags.join(' ')).toLowerCase().includes(needle)));
+  return { props: { posts, game, topic, q: q || null, categories } };
 }

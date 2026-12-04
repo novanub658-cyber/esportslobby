@@ -1,14 +1,20 @@
 import Link from 'next/link';
+import { useRouter } from 'next/router';
+import { useState } from 'react';
 import { TOPICS } from '../data/content';
 import { GameCard, PostCard } from '../components/ui';
 import AdSlot from '../components/AdSlot';
 import { byRegion, useRegion } from '../components/Region';
 import { useGames, visibleKeys } from '../components/Games';
 import { getCategories, getPublished, getTrending } from '../lib/public';
+import PmgcCountdown from '../components/PmgcCountdown';
 
 export default function Home({ posts, topics }) {
+  const router = useRouter();
   const { region, setRegion, ready } = useRegion();
   const games = useGames();
+  const [q, setQ] = useState('');
+  const [sg, setSg] = useState('');
   const list = byRegion(posts, region);
   const latest = list.slice(0, 3);
   const other = region === 'india' ? 'global' : 'india';
@@ -18,9 +24,30 @@ export default function Home({ posts, topics }) {
         <div className="w">
           <h1>Where every <span>lobby</span> gets its story.</h1>
           <p>News, match highlights, tournament coverage, interviews, memes and live streams across BGMI, PUBG, GTA 6, Valorant, Free Fire and Clash of Clans.</p>
-          <Link className="btn" href="/posts">Latest posts</Link>
+          <form
+            className="searchbar"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const params = new URLSearchParams();
+              if (sg) params.set('game', sg);
+              if (q.trim()) params.set('q', q.trim());
+              router.push(`/posts${params.toString() ? '?' + params.toString() : ''}`);
+            }}
+          >
+            <select value={sg} onChange={(e) => setSg(e.target.value)} aria-label="Choose a game">
+              <option value="">All games</option>
+              {visibleKeys(games).map((k) => <option key={k} value={k}>{games[k].name}</option>)}
+            </select>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search news, teams, results…" aria-label="Search" />
+            <button type="submit">Search</button>
+          </form>
+          <Link className="btn" href="/posts" style={{ marginTop: 16, display: 'inline-block' }}>Latest posts</Link>
         </div>
       </header>
+
+      <div className="w">
+        <PmgcCountdown />
+      </div>
 
       <div className="w">
         <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_HEADER} d={[728, 90]} m={[320, 100]} />
