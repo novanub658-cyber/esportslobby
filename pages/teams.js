@@ -28,7 +28,13 @@ export default function Teams({ teams }) {
 }
 
 export async function getStaticProps() {
-  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
-  const { data } = await sb.from('pmgc_teams').select('name,slug,logo_url,region').eq('status', 'published').order('name');
-  return { props: { teams: data || [] }, revalidate: 60 };
+  // If the database can't be reached when the site is built, show an empty page instead of
+  // failing the whole deploy. ISR retries again in 30 seconds.
+  try {
+    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+    const { data } = await sb.from('pmgc_teams').select('name,slug,logo_url,region').eq('status', 'published').order('name');
+    return { props: { teams: data || [] }, revalidate: 60 };
+  } catch (e) {
+    return { props: { teams: [] }, revalidate: 30 };
+  }
 }

@@ -30,7 +30,13 @@ export default function Mvps({ mvps }) {
 }
 
 export async function getStaticProps() {
-  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
-  const { data } = await sb.from('pmgc_mvps').select('id,scope,player_name,team_name,note,image_url').eq('status', 'published').order('created_at', { ascending: false });
-  return { props: { mvps: data || [] }, revalidate: 60 };
+  // If the database can't be reached when the site is built, show an empty page instead of
+  // failing the whole deploy. ISR retries again in 30 seconds.
+  try {
+    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+    const { data } = await sb.from('pmgc_mvps').select('id,scope,player_name,team_name,note,image_url').eq('status', 'published').order('created_at', { ascending: false });
+    return { props: { mvps: data || [] }, revalidate: 60 };
+  } catch (e) {
+    return { props: { mvps: [] }, revalidate: 30 };
+  }
 }

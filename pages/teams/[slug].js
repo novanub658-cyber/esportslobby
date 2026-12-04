@@ -64,10 +64,16 @@ export default function TeamPage({ team }) {
 export async function getStaticPaths() { return { paths: [], fallback: 'blocking' }; }
 
 export async function getStaticProps({ params }) {
-  const { createClient } = require('@supabase/supabase-js');
-  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
-  const { data: team } = await sb.from('pmgc_teams').select('id,name,slug,logo_url,region,journey').eq('slug', params.slug).eq('status', 'published').maybeSingle();
-  if (!team) return { notFound: true, revalidate: 30 };
-  const { data: players } = await sb.from('pmgc_players').select('name,ign,role,photo_url').eq('team_id', team.id).order('sort_order');
-  return { props: { team: { ...team, players: players || [] } }, revalidate: 60 };
+  // If the database can't be reached when the site is built, don't fail the whole deploy.
+  // Showing "not found" here just means this one team's page is tried again in 30 seconds.
+  try {
+    const { createClient } = require('@supabase/supabase-js');
+    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+    const { data: team } = await sb.from('pmgc_teams').select('id,name,slug,logo_url,region,journey').eq('slug', params.slug).eq('status', 'published').maybeSingle();
+    if (!team) return { notFound: true, revalidate: 30 };
+    const { data: players } = await sb.from('pmgc_players').select('name,ign,role,photo_url').eq('team_id', team.id).order('sort_order');
+    return { props: { team: { ...team, players: players || [] } }, revalidate: 60 };
+  } catch (e) {
+    return { notFound: true, revalidate: 30 };
+  }
 }
