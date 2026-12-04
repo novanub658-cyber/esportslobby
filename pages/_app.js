@@ -1,5 +1,6 @@
 import Head from 'next/head';
 import { useRouter } from 'next/router';
+import { useEffect } from 'react';
 import Link from 'next/link';
 import Script from 'next/script';
 import '../styles/globals.css';
@@ -13,8 +14,33 @@ import { SOCIALS } from '../data/content';
 const ADS_ON = process.env.NEXT_PUBLIC_ADS_ENABLED === 'true';
 const CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
 
+// Auto-tags the usual content blocks with a fade/slide-in that plays once, as they scroll into view.
+function useScrollReveal(pathname) {
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const SEL = 'main .c, main section, main .grid > *, main .hero > .w > *';
+    const tag = () => {
+      document.querySelectorAll(SEL).forEach((el) => { if (!el.classList.contains('reveal') && !el.classList.contains('in')) el.classList.add('reveal'); });
+    };
+    tag();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal:not(.in)').forEach((el) => io.observe(el));
+    // Content that loads after the page (region switch, live data) gets tagged and observed too.
+    const mo = new MutationObserver(() => {
+      tag();
+      document.querySelectorAll('.reveal:not(.in)').forEach((el) => io.observe(el));
+    });
+    mo.observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
+    return () => { io.disconnect(); mo.disconnect(); };
+  }, [pathname]);
+}
+
 export default function App({ Component, pageProps }) {
   const router = useRouter();
+  useScrollReveal(router.pathname);
   // The private dashboards do not use the public menu, footer, ads or PMGC pill.
   if (router.pathname.startsWith('/admin')) {
     return (
