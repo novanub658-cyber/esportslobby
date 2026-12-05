@@ -3,12 +3,37 @@ import { useEffect, useState } from 'react';
 import { useRegion } from './Region';
 
 const IndiaFlag = () => (
-  <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true">
-    <rect width="22" height="5.4" y="0" fill="#FF9933" />
-    <rect width="22" height="5.3" y="5.4" fill="#fff" />
-    <rect width="22" height="5.3" y="10.7" fill="#138808" />
-    <circle cx="11" cy="8" r="2" fill="none" stroke="#000080" strokeWidth="0.8" />
-    <rect x="0.5" y="0.5" width="21" height="15" rx="2" fill="none" stroke="rgba(128,128,128,.5)" />
+  <svg width="24" height="16" viewBox="0 0 30 20" aria-hidden="true">
+    <rect width="30" height="20" rx="2" fill="#fff" />
+    <rect width="30" height="6.4" fill="#FF9933" />
+    <rect y="13.6" width="30" height="6.4" fill="#138808" />
+    <circle cx="15" cy="10" r="3.4" fill="none" stroke="#0d1a6e" strokeWidth="0.5" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(0 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(15 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(30 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(45 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(60 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(75 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(90 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(105 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(120 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(135 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(150 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(165 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(180 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(195 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(210 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(225 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(240 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(255 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(270 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(285 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(300 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(315 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(330 15 10)" />
+      <line x1="15" y1="7.3" x2="15" y2="8.9" stroke="#0d1a6e" strokeWidth="0.26" transform="rotate(345 15 10)" />
+    <circle cx="15" cy="10" r="0.55" fill="#0d1a6e" />
+    <rect x="0.4" y="0.4" width="29.2" height="19.2" rx="1.6" fill="none" stroke="rgba(0,0,0,.12)" />
   </svg>
 );
 const Globe = () => (

@@ -68,17 +68,7 @@ export function GameCard({ k, i, count }) {
     return () => ro.disconnect();
   }, []);
   return (
-    <Link
-      ref={ref}
-      href={`/posts?game=${k}`}
-      className="c gc"
-      style={{
-        borderLeft: `4px solid ${g.color}`,
-        backgroundImage: g.img
-          ? `linear-gradient(180deg,rgba(0,0,0,.04) 30%,rgba(0,0,0,.82) 100%),url(${g.img})`
-          : `linear-gradient(180deg,rgba(0,0,0,.1) 20%,rgba(0,0,0,.82) 100%),linear-gradient(135deg,${g.color},#111)`,
-      }}
-    >
+    <Link ref={ref} href={`/posts?game=${k}`} className="c gc" style={{ '--gd': `${i * 70}ms` }}>
       {d && (
         <svg
           className="bm"
@@ -89,9 +79,14 @@ export function GameCard({ k, i, count }) {
           <rect className="h" width={d.w} height={d.h} rx={d.r} ry={d.r} />
         </svg>
       )}
-      <Tag game={k} />
-      <b>{g.name}</b>
-      <span className="meta">{count} posts</span>
+      <div className="gcart">
+        {g.img ? <img src={g.img} alt="" loading="lazy" /> : <div className="gcart-fallback" style={{ background: `linear-gradient(135deg,${g.color},#1a1a1a)` }} />}
+        <i className="gcbadge" style={{ background: g.color, '--bc': g.color }}>{g.name.slice(0, 2).toUpperCase()}</i>
+      </div>
+      <div className="gcbody">
+        <b>{g.name}</b>
+        <span className="meta">{count} posts</span>
+      </div>
     </Link>
   );
 }

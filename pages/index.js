@@ -58,7 +58,7 @@ export default function Home({ posts, topics }) {
           <div className="w">
             <h2>Games</h2>
             <p className="sub">Pick a game to see only its news, highlights and schedule.</p>
-            <div className="grid">
+            <div className="grid" id="games-grid">
               {visibleKeys(games).map((k, i) => (
                 <GameCard key={k} k={k} i={i} count={list.filter((p) => p.game === k).length} />
               ))}
