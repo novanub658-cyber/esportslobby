@@ -1,10 +1,10 @@
 import Head from 'next/head';
-import { CREATORS, SCHEDULE, SOCIALS } from '../data/content';
+import { CREATORS, SCHEDULE, SOCIALS, CONTACT_EMAIL } from '../data/content';
 import { BackLink, ContactForm, Tag } from '../components/ui';
 
 const TITLES = {
   schedule: 'Schedule',
-  creators: 'Teams and creators',
+  creators: 'Creators',
   about: 'About',
   contact: 'Contact',
   privacy: 'Privacy Policy',
@@ -32,9 +32,15 @@ const TERMS = [
   'We may change the site or these terms at any time. Continuing to use the site means you accept the updated terms.',
 ];
 
+const ABOUT = [
+  'esports lobby.gg covers the games India plays most: BGMI, PUBG, Free Fire, Valorant, Clash of Clans and GTA 6. We publish tournament news, match coverage and streamer stats as it happens, with a live PMGC 2026 scoreboard built directly into the site.',
+  'We cover both home and global scenes side by side — flip between India and Global coverage from the switch in the menu — and we back every stat we publish with a real, checkable source: official tournament data, YouTube\u2019s own numbers, or our own editorial team on the ground.',
+  'The site is actively growing. New articles, a full creator network and expanded tournament coverage are rolling out continuously as the team scales up.',
+];
+
 export default function Section({ section }) {
   const legal = section === 'privacy' ? PRIVACY : section === 'terms' ? TERMS : null;
-  const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+  const email = CONTACT_EMAIL;
   return (
     <section>
       <Head><title>{TITLES[section]} | esports lobby.gg</title></Head>
@@ -51,58 +57,72 @@ export default function Section({ section }) {
 
         {section === 'schedule' && (
           <>
-            <p className="sub">Upcoming matches and tournaments.</p>
-            <div className="c tw">
-              <table>
-                <thead><tr><th>Game</th><th>Event</th><th>Date</th><th>Time (IST)</th></tr></thead>
-                <tbody>
-                  {SCHEDULE.map((s, i) => (
-                    <tr key={i}>
-                      <td><Tag game={s.game} /></td>
-                      <td>
-                        {s.pmgc && <span className="plg"><img src="/pmgc-logo.png" alt="PMGC" /></span>}
-                        {s.event}
-                      </td>
-                      <td>{s.date}</td>
-                      <td>{s.time}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <p className="sub">Confirmed fixtures. We only list a match once it's officially confirmed.</p>
+            {SCHEDULE.length === 0 ? (
+              <div className="c"><p style={{ margin: 0 }}>No confirmed fixtures right now. Check back soon, or follow us on <a href={SOCIALS.x} target="_blank" rel="noopener noreferrer">X</a> for the first word when a new one is announced.</p></div>
+            ) : (
+              <div className="c tw">
+                <table>
+                  <thead><tr><th>Game</th><th>Event</th><th>Date</th><th>Status</th></tr></thead>
+                  <tbody>
+                    {SCHEDULE.map((s, i) => (
+                      <tr key={i}>
+                        <td><Tag game={s.game} /></td>
+                        <td>
+                          {s.pmgc && <span className="plg"><img src="/pmgc-logo.png" alt="PMGC" /></span>}
+                          {s.event}
+                        </td>
+                        <td>{s.date}</td>
+                        <td>{s.time}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </>
         )}
 
         {section === 'creators' && (
           <>
-            <p className="sub">Faces behind the lobby (sample profiles).</p>
-            <div className="grid">
-              {CREATORS.map((c) => (
-                <div key={c.name} className="c" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                  <div className="av">{c.ini}</div>
-                  <div>
-                    <b>{c.name}</b>
-                    <div className="meta">{c.role}</div>
-                    <div style={{ marginTop: 6 }}><Tag game={c.game} /></div>
+            <p className="sub">Casters, analysts and creators who work with esports lobby.gg.</p>
+            {CREATORS.length === 0 ? (
+              <div className="c">
+                <p style={{ margin: 0 }}>We're building out our creator network. If you cast, analyse or create content around BGMI, PUBG, Free Fire, Valorant, GTA 6 or Clash of Clans and want to work with us, <a href={email ? `mailto:${email}` : '/contact'}>get in touch</a>.</p>
+              </div>
+            ) : (
+              <div className="grid">
+                {CREATORS.map((c) => (
+                  <div key={c.name} className="c" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                    <div className="av">{c.ini}</div>
+                    <div>
+                      <b>{c.name}</b>
+                      <div className="meta">{c.role}</div>
+                      <div style={{ marginTop: 6 }}><Tag game={c.game} /></div>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </>
         )}
 
         {section === 'about' && (
-          <div className="c legal">
-            <p>esports lobby.gg is a media page for Indian mobile and PC gaming fans. We cover the scene as it happens: tournaments, results, player stories and the memes that follow. Replace this text with your own story.</p>
-          </div>
+          <div className="c legal">{ABOUT.map((t, i) => <p key={i}>{t}</p>)}</div>
         )}
 
         {section === 'contact' && (
           <>
-            <p className="sub">Collabs, sponsorships or tips.</p>
+            <p className="sub">Tips, collaborations and sponsorships.</p>
             {email && <p>Email: <a href={`mailto:${email}`}><b>{email}</b></a></p>}
             <p>Or message us on <a href={SOCIALS.instagram} target="_blank" rel="noopener noreferrer"><b>Instagram</b></a>, <a href={SOCIALS.youtube} target="_blank" rel="noopener noreferrer"><b>YouTube</b></a> or <a href={SOCIALS.x} target="_blank" rel="noopener noreferrer"><b>X</b></a>.</p>
             <ContactForm />
+
+            <div className="c" style={{ marginTop: 24 }}>
+              <h3 style={{ marginTop: 0 }}>Partner with esports lobby.gg</h3>
+              <p>We cover six of India's biggest competitive titles under one roof, with a live PMGC 2026 scoreboard, real-time streamer stats, and both India and Global coverage tracks. If you're a brand, organiser or publisher looking to reach the Indian esports audience, we'd like to talk.</p>
+              <p style={{ marginBottom: 0 }}>Reach out{email ? <> at <a href={`mailto:${email}`}><b>{email}</b></a></> : ' using the form above'} for our current media kit and sponsorship options.</p>
+            </div>
           </>
         )}
       </div>
