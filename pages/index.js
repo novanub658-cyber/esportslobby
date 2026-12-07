@@ -16,7 +16,8 @@ export default function Home({ posts, topics }) {
   const [q, setQ] = useState('');
   const [sg, setSg] = useState('');
   const list = byRegion(posts, region);
-  const latest = list.slice(0, 3);
+  const featured = list[0] || null;
+  const latest = list.slice(1, 4);
   const other = region === 'india' ? 'global' : 'india';
   return (
     <>
@@ -66,6 +67,20 @@ export default function Home({ posts, topics }) {
           </div>
         </section>
 
+        {featured && (
+          <section>
+            <div className="w">
+              <Link href={`/post/${featured.slug || featured.id}`} className="c featured">
+                {featured.image && <img src={featured.image} alt="" />}
+                <div className="featured-body">
+                  <span className="meta">Featured · {featured.type}</span>
+                  <h2>{featured.title}</h2>
+                  {featured.subtitle && <p className="sub">{featured.subtitle}</p>}
+                </div>
+              </Link>
+            </div>
+          </section>
+        )}
         <section>
           <div className="w">
             <h2>Latest posts</h2>
