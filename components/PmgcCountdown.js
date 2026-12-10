@@ -38,7 +38,7 @@ export default function PmgcCountdown() {
   return (
     <div className="pmcd">
       <div>
-        <div className="meta">PMGC 2026 · Istanbul</div>
+        <div className="meta">PMGC 2026<i className="pipe">/</i>Istanbul</div>
         <h3 style={{ margin: '4px 0 10px', fontSize: 20 }}>{started ? 'Grand Finals is live' : 'Grand Finals starts in'}</h3>
         {left && !started && (
           <div className="pmcd-time">

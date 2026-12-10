@@ -140,7 +140,7 @@ export default function PmgcIsland() {
 
       <div className="ip" role="dialog" aria-label="PMGC live results" aria-hidden={!open}>
         <div className="ih">
-          <div><b>PMGC 2026</b><span>{st ? `${st.name} · ${st.matches} matches played` : ''}</span></div>
+          <div><b>PMGC 2026</b><span>{st ? `${st.name} / ${st.matches} matches played` : ''}</span></div>
           <button type="button" aria-label="Minimize" onClick={() => setOpen(false)}>✕</button>
         </div>
         <div className="is">
@@ -174,7 +174,7 @@ export default function PmgcIsland() {
         <div className="if">
           {D && (
             <>
-              <span>Updated {secs < 60 ? secs + 's' : Math.floor(secs / 60) + 'm'} ago · {new Date(D.updated).toLocaleTimeString()} · MP matches, PP placement, EP elimination</span>
+              <span>Updated {secs < 60 ? secs + 's' : Math.floor(secs / 60) + 'm'} ago / {new Date(D.updated).toLocaleTimeString()} / MP matches, PP placement, EP elimination</span>
               <Link href="/teams" style={{ color: '#ff9a6a' }}>All teams</Link>
               <Link href="/mvps" style={{ color: '#ff9a6a' }}>MVPs</Link>
               {src.startsWith('https://liquipedia.net/') && <span>Data: <a href={src} target="_blank" rel="noopener noreferrer">Liquipedia</a> (CC BY-SA)</span>}

@@ -14,13 +14,13 @@ export default function Posts({ posts, game, topic, q }) {
   const heading = q ? `Results for “${q}”` : topic || (game && games[game] ? games[game].name + ' posts' : 'Latest posts');
   const other = region === 'india' ? 'global' : 'india';
 
-  // An ad after every 4th post, styled like a card.
+  // An ad after every 4th post.
   const items = [];
   list.forEach((p, i) => {
-    items.push(<PostCard key={p.id} p={p} />);
+    items.push(<PostCard key={p.id} p={p} n={i + 1} />);
     if ((i + 1) % 4 === 0 && i < list.length - 1) {
       items.push(
-        <div key={'ad' + i} className="c adc">
+        <div key={'ad' + i} className="adc">
           <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_INFEED} d={[300, 250]} />
         </div>
       );
@@ -33,7 +33,7 @@ export default function Posts({ posts, game, topic, q }) {
       <div className="w">
         <BackLink />
         <h2>{heading}</h2>
-        <p className="sub">{q ? 'Matching news, highlights and results' : 'News, highlights, interviews, memes and streams'} · {region === 'india' ? 'India' : 'Global'} stories</p>
+        <p className="sub">{q ? 'Matching news, highlights and results' : 'News, highlights, interviews, memes and streams'}<i className="pipe">/</i>{region === 'india' ? 'India' : 'Global'} stories</p>
         <div className="chips">
           <Link className={`chip${!game && !topic ? ' on' : ''}`} href="/posts">All</Link>
           {visibleKeys(games).map((k) => (
@@ -43,7 +43,7 @@ export default function Posts({ posts, game, topic, q }) {
         <div key={region} className="rfade" style={{ visibility: ready ? 'visible' : 'hidden' }}>
           {list.length ? (
             <>
-              <div className="grid">{items}</div>
+              <div className="feed">{items}</div>
               <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FOOTER} d={[728, 90]} m={[320, 50]} />
             </>
           ) : (

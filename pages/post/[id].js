@@ -32,10 +32,10 @@ export default function Post({ p }) {
         <BackLink href="/posts" />
         <div className="art-grid">
           <article>
-            <div className="meta">{p.type} · {p.region === 'india' ? 'India' : 'Global'}</div>
+            <div className="meta">{p.type}<i className="pipe">/</i>{p.region === 'india' ? 'India' : 'Global'}</div>
             <h2 style={{ fontSize: 32, lineHeight: 1.15, marginTop: 6 }}>{p.title}</h2>
             {p.subtitle && <p className="sub" style={{ fontSize: 18 }}>{p.subtitle}</p>}
-            <p className="sub">Uploaded <TimeAgo ts={p.publishedAt} /> · By <b>{p.author}</b></p>
+            <p className="sub">Uploaded <TimeAgo ts={p.publishedAt} /><i className="pipe">/</i>By <b>{p.author}</b></p>
             {p.image && <img className="aimg" src={p.image} alt={p.imageCaption || ''} />}
             {p.imageCaption && <p className="note" style={{ marginTop: -8 }}>{p.imageCaption}</p>}
             <div className="art">

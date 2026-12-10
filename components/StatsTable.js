@@ -41,7 +41,7 @@ export default function StatsTable() {
   return (
     <>
       <p className="meta" style={{ margin: '-10px 0 14px' }}>
-        <span className="dot" /> {failed ? 'Showing last known numbers' : 'Live from YouTube'} · updated {up && now ? Math.max(0, Math.floor((now - up) / 1000)) : 0}s ago
+        <span className="dot" /> {failed ? 'Showing last known numbers' : 'Live from YouTube'}<i className="pipe">/</i>updated {up && now ? Math.max(0, Math.floor((now - up) / 1000)) : 0}s ago
       </p>
       <div className="c tw">
         <table>
