@@ -30,8 +30,27 @@ export default function ArticleForm({ me, categories, initial, isOwner, listUrl,
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
   const [preview, setPreview] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiErr, setAiErr] = useState('');
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
   const catName = (categories.find((c) => c.id === f.category_id) || {}).name;
+
+  const aiAutofill = async () => {
+    setAiBusy(true); setAiErr('');
+    try {
+      const d = await api('POST', '/api/admin/ai-draft', { title: f.title, body: f.body, game: catName || '' });
+      setF((p) => ({
+        ...p,
+        title: d.headline || p.title,
+        subtitle: d.subtitle || p.subtitle,
+        body: d.body || p.body,
+        seo_title: d.seo_title || p.seo_title,
+        seo_description: d.seo_description || p.seo_description,
+        seo_keywords: d.seo_keywords || p.seo_keywords,
+      }));
+    } catch (x) { setAiErr(x.message); }
+    setAiBusy(false);
+  };
 
   const pickFeatured = async (e) => {
     const file = e.target.files[0]; e.target.value = '';
@@ -102,6 +121,15 @@ export default function ArticleForm({ me, categories, initial, isOwner, listUrl,
       <div className={s.formgrid}>
         <div>
           <div className={s.panel}>
+            <div className={s.row} style={{ marginBottom: 12 }}>
+              <button type="button" className={s.btn} disabled={aiBusy} onClick={aiAutofill}>
+                {aiBusy ? 'Thinking…' : 'Autofill with AI'}
+              </button>
+              <span className={s.muted} style={{ fontSize: 13 }}>
+                Drafts from the headline and text already in this form. Always read and edit before publishing — it can get things wrong.
+              </span>
+            </div>
+            {aiErr && <div className={s.err}>{aiErr}</div>}
             <div className={s.field}><label htmlFor="t">Article headline *</label>
               <input id="t" className={s.input} maxLength={150} value={f.title} onChange={(e) => set('title', e.target.value)} /></div>
             <div className={s.field}><label htmlFor="st">Article subtitle</label>
