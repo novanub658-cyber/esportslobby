@@ -1,5 +1,7 @@
 import Head from 'next/head';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
+import { useMemo } from 'react';
 import { TOPICS } from '../data/content';
 import { BackLink, PostCard } from '../components/ui';
 import AdSlot from '../components/AdSlot';
@@ -7,11 +9,26 @@ import { byRegion, useRegion } from '../components/Region';
 import { useGames, visibleKeys } from '../components/Games';
 import { getCategories, getPublished, getTrending } from '../lib/public';
 
-export default function Posts({ posts, game, topic, q }) {
+export default function Posts({ posts, topics }) {
+  const router = useRouter();
   const { region, setRegion, ready } = useRegion();
   const games = useGames();
-  const list = byRegion(posts, region);
-  const heading = q ? `Results for “${q}”` : topic || (game && games[game] ? games[game].name + ' posts' : 'Latest posts');
+
+  const game = typeof router.query.game === 'string' && games[router.query.game] ? router.query.game : null;
+  const topic = typeof router.query.topic === 'string' && topics.includes(router.query.topic) ? router.query.topic : null;
+  const q = typeof router.query.q === 'string' ? router.query.q.trim().slice(0, 80) : '';
+
+  // Everything below is instant: the posts were already fetched once at build time
+  // (refreshed at most every 60 seconds), so clicking a game just filters in the browser.
+  const byRegionList = byRegion(posts, region);
+  const needle = q.toLowerCase();
+  const list = useMemo(
+    () => byRegionList.filter((p) => (!game || p.game === game) && (!topic || p.tags.includes(topic))
+      && (!needle || (p.title + ' ' + (p.subtitle || '') + ' ' + p.tags.join(' ')).toLowerCase().includes(needle))),
+    [byRegionList, game, topic, needle]
+  );
+
+  const heading = q ? `Results for “${q}”` : topic || (game ? games[game].name + ' posts' : 'Latest posts');
   const other = region === 'india' ? 'global' : 'india';
 
   // An ad after every 4th post.
@@ -58,14 +75,8 @@ export default function Posts({ posts, game, topic, q }) {
   );
 }
 
-export async function getServerSideProps({ query, res }) {
-  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
-  const [all, categories, topics] = await Promise.all([getPublished(100), getCategories(), getTrending(TOPICS)]);
-  const game = typeof query.game === 'string' && categories.some((c) => c.slug === query.game) ? query.game : null;
-  const topic = typeof query.topic === 'string' && topics.includes(query.topic) ? query.topic : null;
-  const q = typeof query.q === 'string' ? query.q.trim().slice(0, 80) : '';
-  const needle = q.toLowerCase();
-  const posts = all.filter((p) => (!game || p.game === game) && (!topic || p.tags.includes(topic))
-    && (!needle || (p.title + ' ' + (p.subtitle || '') + ' ' + p.tags.join(' ')).toLowerCase().includes(needle)));
-  return { props: { posts, game, topic, q: q || null, categories } };
+// Fetched once, then refreshed in the background at most every 60 seconds — not on every click.
+export async function getStaticProps() {
+  const [posts, categories, topics] = await Promise.all([getPublished(100), getCategories(), getTrending(TOPICS)]);
+  return { props: { posts, categories, topics }, revalidate: 60 };
 }
